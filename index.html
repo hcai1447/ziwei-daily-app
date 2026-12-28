@@ -129,8 +129,8 @@
         <!-- 核心运势白卡 -->
         <div class="card fortune-card">
           <div class="card-meta-row">
-            <span id="ganzhiPill" class="ganzhi-pill">丙午年 · 丙子日</span>
-            <span id="sourceBadge" class="source-badge">紫微引擎</span>
+            <button id="ganzhiPill" class="ganzhi-pill pill-btn" title="查看十二宫星盘">丙午年 · 丙子日</button>
+            <button id="sourceBadge" class="source-badge pill-btn" title="查看今日推演依据">紫微引擎 ›</button>
           </div>
 
           <p id="overviewText" class="overview-text"></p>
@@ -285,6 +285,24 @@
           <input id="customTitleInput" type="text" maxlength="10" placeholder="今日运势" class="text-input" />
           <button id="btnSaveTitle" class="btn-primary">保存</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 4：AI 深度定制 / 推演依据详情 -->
+  <div id="modalAiDetail" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-header">
+        <div>
+          <h3 id="aiModalTitle" class="modal-title">今日 AI 深度推演依据</h3>
+          <p id="aiModalSub" class="modal-sub"></p>
+        </div>
+        <button class="modal-close" data-close="modalAiDetail">&times;</button>
+      </div>
+      <div id="aiModalBody" class="ai-detail-body"></div>
+      <div class="date-modal-actions" style="margin-top:14px;">
+        <button id="btnRefreshAi" class="btn-secondary">刷新今日推送</button>
+        <button id="btnAiToChart" class="btn-primary">查看十二宫星盘</button>
       </div>
     </div>
   </div>
