@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#dff5ff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="今日运势" />
+  <title>今日运势 · 紫微斗数</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部渐变头部 -->
+    <header class="top-header">
+      <div class="nav-bar">
+        <button id="btnToday" class="icon-btn" title="回到今天" aria-label="回到今天">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <button id="btnProfileTitle" class="title-switcher" title="点击自定义标题或查看生辰">
+          <span id="appTitleText" class="title-text">今日运势</span>
+          <svg class="switch-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="17 8 21 12 17 16"></polyline>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <polyline points="7 16 3 12 7 8"></polyline>
+          </svg>
+        </button>
+
+        <div class="nav-actions">
+          <button id="btnDatePicker" class="icon-btn" title="选择日期" aria-label="选择日期">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="17" rx="3"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <path d="M14.5 11.5a3.2 3.2 0 1 1-4.1 4.1 2.4 2.4 0 0 0 4.1-4.1z"></path>
+            </svg>
+          </button>
+          <button id="btnShare" class="icon-btn" title="复制今日运势摘要" aria-label="分享">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 时间维度切换 + 查看星盘 -->
+      <div class="sub-nav">
+        <div class="tab-group" role="tablist">
+          <button class="tab-item active" data-tab="day" role="tab">日</button>
+          <button class="tab-item" data-tab="week" role="tab">周</button>
+          <button class="tab-item" data-tab="month" role="tab">月</button>
+          <button class="tab-item" data-tab="year" role="tab">年</button>
+        </div>
+        <button id="btnOpenChart" class="chart-link">
+          <span>查看星盘</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 日视图横向趋势日期条 -->
+      <div id="weekStrip" class="week-strip"></div>
+    </header>
+
+    <!-- 主内容区域 -->
+    <main class="main-content">
+      <!-- 日视图容器 -->
+      <section id="viewDay" class="view-pane active">
+        <!-- 综合分数 + 五大维度胶囊柱状图 -->
+        <div class="score-dashboard">
+          <div class="overall-box">
+            <div class="overall-label">综合分数</div>
+            <div class="overall-value">
+              <span id="overallScore" class="score-num">--</span>
+              <span class="score-unit">分</span>
+            </div>
+            <div id="lunarBadge" class="lunar-mini"></div>
+          </div>
+
+          <div id="dimBars" class="dim-bars">
+            <!-- 动态渲染 爱情/财富/事业/学习/人际 -->
+          </div>
+        </div>
+
+        <!-- 互动紫微锦囊抽卡横幅 -->
+        <div id="oracleBanner" class="card oracle-banner">
+          <div class="oracle-left">
+            <div class="oracle-avatar">
+              <svg viewBox="0 0 48 48" width="44" height="44">
+                <defs>
+                  <linearGradient id="owlBg" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#8ae0ff"/>
+                    <stop offset="100%" stop-color="#38b6ff"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="24" cy="24" r="21" fill="url(#owlBg)" opacity="0.22"/>
+                <ellipse cx="24" cy="26" rx="14" ry="13" fill="#46bfff"/>
+                <circle cx="19" cy="24" r="4.8" fill="#ffffff"/>
+                <circle cx="29" cy="24" r="4.8" fill="#ffffff"/>
+                <circle cx="19.5" cy="24.2" r="2.2" fill="#1e293b"/>
+                <circle cx="28.5" cy="24.2" r="2.2" fill="#1e293b"/>
+                <polygon points="24,26.5 21.5,30 26.5,30" fill="#ffb703"/>
+                <path d="M13 17 L18 19 L14 22 Z" fill="#ffd166"/>
+                <path d="M35 17 L30 19 L34 22 Z" fill="#ffd166"/>
+              </svg>
+              <span class="ai-tag">AI</span>
+            </div>
+            <div class="oracle-copy">
+              <div id="bannerTitle" class="oracle-title">今日能量解读中...</div>
+              <div id="bannerSubtitle" class="oracle-sub">抽张紫微锦囊获得启发</div>
+            </div>
+          </div>
+          <button id="btnDrawCard" class="draw-btn">
+            <span class="spark-icon">✦</span>
+            <span id="bannerBtnText">免费抽卡</span>
+          </button>
+        </div>
+
+        <!-- 核心运势白卡 -->
+        <div class="card fortune-card">
+          <div class="card-meta-row">
+            <span id="ganzhiPill" class="ganzhi-pill">丙午年 · 丙子日</span>
+            <span id="sourceBadge" class="source-badge">紫微引擎</span>
+          </div>
+
+          <p id="overviewText" class="overview-text"></p>
+
+          <!-- 生辰专项提醒区 -->
+          <div class="reminder-section">
+            <div class="reminder-header">
+              <div class="reminder-title-wrap">
+                <span id="spotlightTitle" class="reminder-title">财富提醒</span>
+                <span class="reminder-origin">- 来自生辰</span>
+              </div>
+              <button id="btnToggleAllDims" class="text-link-btn">展开全部5维</button>
+            </div>
+            <p id="spotlightBody" class="reminder-body"></p>
+
+            <!-- 展开后的全维度生辰解读 -->
+            <div id="allDimsPanel" class="all-dims-panel hidden"></div>
+          </div>
+
+          <!-- 建议 / 避免 双栏 -->
+          <div class="do-avoid-grid">
+            <div class="do-col">
+              <div class="brush-title brush-blue">建议</div>
+              <div id="doText" class="do-avoid-text"></div>
+            </div>
+            <div class="avoid-col">
+              <div class="brush-title brush-pink">避免</div>
+              <div id="avoidText" class="do-avoid-text"></div>
+            </div>
+          </div>
+
+          <!-- 快捷专题追问 -->
+          <div id="quickQaBar" class="quick-qa-bar">
+            <div class="qa-row">
+              <span class="qa-icon">问</span>
+              <span id="qaQuestionText" class="qa-question">最近财运怎么样？</span>
+              <svg class="qa-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </div>
+            <div id="qaAnswerBox" class="qa-answer hidden"></div>
+          </div>
+        </div>
+
+        <!-- 底部今日五色穿衣卡片 -->
+        <div id="clothingCard" class="card clothing-card">
+          <div class="clothing-main">
+            <div class="clothing-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M16 3l5 3-2 4-2-1v11H7V9L5 10 3 6l5-3a4 4 0 0 0 8 0z"/>
+              </svg>
+            </div>
+            <div id="clothingSummary" class="clothing-text">今日五色穿衣：加载中...</div>
+            <svg class="clothing-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </div>
+          <div id="clothingDetail" class="clothing-detail hidden"></div>
+        </div>
+
+        <footer class="disclaimer">
+          基于专属紫微斗数命盘与传统干支历法推演，仅供日常节奏参考与娱乐使用。
+        </footer>
+      </section>
+
+      <!-- 周视图容器 -->
+      <section id="viewWeek" class="view-pane"></section>
+
+      <!-- 月视图容器 -->
+      <section id="viewMonth" class="view-pane"></section>
+
+      <!-- 年视图容器 -->
+      <section id="viewYear" class="view-pane"></section>
+    </main>
+  </div>
+
+  <!-- 弹窗 1：传统紫微十二宫星盘 -->
+  <div id="modalChart" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-sheet-lg">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">专属紫微斗数命盘</h3>
+          <p id="chartModalSub" class="modal-sub"></p>
+        </div>
+        <button class="modal-close" data-close="modalChart">&times;</button>
+      </div>
+      <div id="ziweiGrid" class="ziwei-grid"></div>
+      <div id="sihuaSummaryBox" class="sihua-summary-box"></div>
+    </div>
+  </div>
+
+  <!-- 弹窗 2：每日紫微锦囊 3D 抽卡 -->
+  <div id="modalOracle" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-header">
+        <h3 class="modal-title">今日紫微灵感锦囊</h3>
+        <button class="modal-close" data-close="modalOracle">&times;</button>
+      </div>
+      <div class="flip-stage">
+        <div id="oracleFlipCard" class="flip-card">
+          <div class="flip-face flip-front">
+            <div class="card-emblem">✦</div>
+            <div class="card-front-title">点击翻转解锁今日锦囊</div>
+            <div id="oracleFrontSub" class="card-front-sub">结合今日干支与流日四化</div>
+          </div>
+          <div class="flip-face flip-back">
+            <span id="oracleBackTag" class="oracle-back-tag"></span>
+            <h4 id="oracleBackTitle" class="oracle-back-title"></h4>
+            <p id="oracleBackQuote" class="oracle-back-quote"></p>
+            <div class="oracle-back-action-box">
+              <div class="oracle-action-label">今日可执行动作</div>
+              <div id="oracleBackAction" class="oracle-action-text"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 3：日期选择 / 命主档案与自定义标题 -->
+  <div id="modalDate" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-header">
+        <h3 class="modal-title">跳转指定日期</h3>
+        <button class="modal-close" data-close="modalDate">&times;</button>
+      </div>
+      <div class="date-modal-body">
+        <input id="nativeDateInput" type="date" min="2005-01-01" max="2089-12-31" class="date-input" />
+        <div class="date-modal-actions">
+          <button id="btnJumpToday" class="btn-secondary">回到今天</button>
+          <button id="btnConfirmDate" class="btn-primary">查看该日运势</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalProfile" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-header">
+        <h3 class="modal-title">命主档案与显示设置</h3>
+        <button class="modal-close" data-close="modalProfile">&times;</button>
+      </div>
+      <div class="profile-body">
+        <div class="profile-info-box">
+          <div><strong>生辰：</strong>2004-10-18 09:38（真太阳时）</div>
+          <div><strong>农历：</strong>甲申年九月初五巳时 · 阳男木三局</div>
+          <div><strong>命身：</strong>命宫己巳（巨门文昌）｜身宫丁卯（夫妻）</div>
+          <div><strong>来因：</strong>交友宫甲戌（武曲生科）｜子女丙寅（紫府禄马）</div>
+        </div>
+        <label class="field-label" for="customTitleInput">顶部自定义标题</label>
+        <div class="inline-form">
+          <input id="customTitleInput" type="text" maxlength="10" placeholder="今日运势" class="text-input" />
+          <button id="btnSaveTitle" class="btn-primary">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
