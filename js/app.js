@@ -168,13 +168,13 @@ function renderDayCard(chart, content) {
   $('bannerBtnText').textContent = content.banner.btnText || '免费抽卡';
 
   // 核心白卡头部
-  $('ganzhiPill').textContent = `${chart.lunar.yearGanZhi}年 · ${chart.lunar.dayGanZhi}日 · 流日${chart.flowDayPalace.zhi}宫`;
+  $('ganzhiPill').textContent = `${chart.lunar.yearGanZhi}年 · ${chart.lunar.dayGanZhi}日 · 流日${chart.flowDayPalace.zhi}宫 ›`;
   const badge = $('sourceBadge');
   if (content.source === 'ai') {
-    badge.textContent = 'AI 深度定制';
+    badge.textContent = 'AI 深度定制 ›';
     badge.classList.add('is-ai');
   } else {
-    badge.textContent = '紫微引擎实时推演';
+    badge.textContent = '紫微引擎实时推演 ›';
     badge.classList.remove('is-ai');
   }
 
@@ -474,6 +474,40 @@ function renderZiweiModal(chart) {
   `;
 }
 
+function renderAiDetailModal(chart, content) {
+  const isAi = content.source === 'ai';
+  $('aiModalTitle').textContent = isAi ? 'AI 深度定制 · 推演依据' : '紫微引擎 · 实时推演依据';
+  $('aiModalSub').textContent = `${chart.lunar.solarDate}（${chart.lunar.yearGanZhi}年 ${chart.lunar.lunarText} · ${chart.lunar.dayGanZhi}日）`;
+
+  const { sihua, dailyPalaces, scores } = chart;
+  const sourceNote = isAi
+    ? '本日内容由早 7:00 定时任务现场运行专属紫微排盘后，综合大限/流年/流月/流日四层四化交叉共振为您深度定制。'
+    : '该日期尚未生成 AI 专属日稿，当前由内置紫微排盘引擎（2000–2090 精准农历 + 您的完整本命十二宫与四化算法）在本地毫秒级实时推演。';
+
+  const dimRows = [
+    { name: `爱情（${scores.love}分）`, ref: `流日夫妻 → 叠本命${dailyPalaces.fuqi.name}[${dailyPalaces.fuqi.zhi}] · ${dailyPalaces.fuqi.mainStars.map(s => s.name).join('')}` },
+    { name: `财富（${scores.wealth}分）`, ref: `流日财帛 → 叠本命${dailyPalaces.caibo.name}[${dailyPalaces.caibo.zhi}] · ${dailyPalaces.caibo.mainStars.map(s => s.name).join('')}` },
+    { name: `事业（${scores.career}分）`, ref: `流日官禄 → 叠本命${dailyPalaces.guanlu.name}[${dailyPalaces.guanlu.zhi}] · ${dailyPalaces.guanlu.mainStars.map(s => s.name).join('')}` },
+    { name: `学习（${scores.study}分）`, ref: `流日命/官 → 叠本命${dailyPalaces.ming.name}[${dailyPalaces.ming.zhi}] · ${dailyPalaces.ming.mainStars.map(s => s.name).join('')}` },
+    { name: `人际（${scores.social}分）`, ref: `流日交友 → 叠本命${dailyPalaces.jiaoyou.name}[${dailyPalaces.jiaoyou.zhi}] · ${dailyPalaces.jiaoyou.mainStars.map(s => s.name).join('')}` },
+    { name: `健康（${scores.health}分）`, ref: `流日疾厄 → 叠本命${dailyPalaces.jie.name}[${dailyPalaces.jie.zhi}] · ${dailyPalaces.jie.mainStars.map(s => s.name).join('')}` }
+  ];
+
+  $('aiModalBody').innerHTML = `
+    <div class="ai-info-card">
+      <div><strong>当前模式：</strong>${isAi ? '早 7:00 AI 深度定制稿' : '前端紫微算法实时计算'}</div>
+      <div style="margin-top:4px;color:#5b6472;">${sourceNote}</div>
+    </div>
+    <div class="ai-info-card">
+      <div><strong>今日四层叠宫：</strong>第${chart.daxianStep}大限[${chart.daxianPalace.gan}${chart.daxianPalace.zhi}] · 流年[${chart.flowYearPalace.zhi}] · 流月[${chart.flowMonthPalace.zhi}] · 流日[${chart.flowDayPalace.zhi}]</div>
+      <div style="margin-top:4px;"><strong>流日四化（${sihua.flowDay.stem}干）：</strong>禄 ${sihua.flowDay.lu.star}(${sihua.flowDay.lu.palaceName}) · 权 ${sihua.flowDay.quan.star} · 科 ${sihua.flowDay.ke.star} · 忌 ${sihua.flowDay.ji.star}(${sihua.flowDay.ji.palaceName})</div>
+    </div>
+    <div class="ai-dim-grid">
+      ${dimRows.map((r) => `<div class="ai-dim-row"><span><strong>${r.name}</strong></span><span class="palace-ref">${r.ref}</span></div>`).join('')}
+    </div>
+  `;
+}
+
 function openModal(id) {
   $(id).classList.remove('hidden');
 }
@@ -586,6 +620,39 @@ function initEvents() {
   $('btnOpenChart').addEventListener('click', () => {
     if (state.currentChart) renderZiweiModal(state.currentChart);
     openModal('modalChart');
+  });
+
+  $('ganzhiPill').addEventListener('click', () => {
+    if (state.currentChart) renderZiweiModal(state.currentChart);
+    openModal('modalChart');
+  });
+
+  $('sourceBadge').addEventListener('click', () => {
+    if (state.currentChart && state.currentContent) {
+      renderAiDetailModal(state.currentChart, state.currentContent);
+      openModal('modalAiDetail');
+    }
+  });
+
+  $('btnAiToChart').addEventListener('click', () => {
+    closeModal('modalAiDetail');
+    if (state.currentChart) renderZiweiModal(state.currentChart);
+    openModal('modalChart');
+  });
+
+  $('btnRefreshAi').addEventListener('click', async () => {
+    const dateStr = formatDateStr(state.selectedDate);
+    state.aiCache.delete(dateStr);
+    const aiJson = await fetchAiDailyJson(dateStr);
+    if (aiJson) {
+      const merged = mergeContent(state.currentChart, aiJson);
+      state.currentContent = merged;
+      renderDayCard(state.currentChart, merged);
+      renderAiDetailModal(state.currentChart, merged);
+      showToast('已刷新为最新 AI 深度定制运势');
+    } else {
+      showToast('该日期暂无 AI 稿件，当前为紫微引擎实时推演');
+    }
   });
 
   $('btnDrawCard').addEventListener('click', () => {
