@@ -474,27 +474,84 @@ html, body {
   margin-bottom: 12px;
 }
 
+.pill-btn {
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.pill-btn:active {
+  transform: scale(0.95);
+  opacity: 0.85;
+}
+
 .ganzhi-pill {
   font-size: 11px;
   font-weight: 600;
   color: #3d7d9e;
   background: #edf8ff;
-  padding: 3px 9px;
+  padding: 4px 10px;
   border-radius: 99px;
 }
 
 .source-badge {
   font-size: 11px;
   font-weight: 600;
-  color: #7c8799;
+  color: #6b7688;
   background: #f3f5f9;
-  padding: 3px 8px;
+  padding: 4px 10px;
   border-radius: 99px;
 }
 
 .source-badge.is-ai {
   color: #0e9bd8;
   background: #e4f6ff;
+}
+
+.ai-detail-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #363e4c;
+}
+
+.ai-info-card {
+  background: #f6faff;
+  border: 1px solid #e3f3fd;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.ai-info-card strong {
+  color: #1c2430;
+}
+
+.ai-dim-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.ai-dim-row {
+  background: #f8fafd;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 12.5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.ai-dim-row .palace-ref {
+  color: #0e8bc2;
+  font-weight: 600;
+  text-align: right;
 }
 
 .overview-text {
