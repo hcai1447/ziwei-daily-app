@@ -1,0 +1,24 @@
+{
+  "name": "今日运势 · 紫微斗数日历",
+  "short_name": "今日运势",
+  "description": "专属紫微斗数每日运势，涵盖爱情、财富、事业、学习、人际与五色穿衣指引。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e6f6ff",
+  "theme_color": "#dff5ff",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
