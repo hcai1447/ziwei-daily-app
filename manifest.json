@@ -1,7 +1,7 @@
 {
   "name": "今日运势 · 紫微斗数日历",
   "short_name": "今日运势",
-  "description": "专属紫微斗数每日运势，涵盖爱情、财富、事业、学习、人际与五色穿衣指引。",
+  "description": "专属紫微斗数每日运势，涵盖爱情、财富、出行、学习、人际与五色穿衣指引。",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
