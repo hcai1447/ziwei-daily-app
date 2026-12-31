@@ -267,18 +267,18 @@ export function computeDailyChart(date) {
     return Math.max(42, Math.min(96, Math.round(val)));
   }
 
-  // 五大日常维度评分（严格按紫微对应宫职加权）
+  // 五大日常维度评分（严格按紫微对应宫职加权：爱情/财富/出行/学习/人际）
   const loveScore = clampScore(scorePalace(dailyPalaces.fuqi.idx) * 0.72 + scorePalace(dailyPalaces.zinv.idx) * 0.28);
   const wealthScore = clampScore(scorePalace(dailyPalaces.caibo.idx) * 0.74 + scorePalace(dailyPalaces.zinv.idx) * 0.16 + scorePalace(dailyPalaces.tianzhai.idx) * 0.10);
-  const careerScore = clampScore(scorePalace(dailyPalaces.guanlu.idx) * 0.68 + scorePalace(dailyPalaces.fumu.idx) * 0.17 + scorePalace(dailyPalaces.ming.idx) * 0.15);
+  const travelScore = clampScore(scorePalace(dailyPalaces.qianyi.idx) * 0.72 + scorePalace(dailyPalaces.ming.idx) * 0.16 + scorePalace(dailyPalaces.jie.idx) * 0.12);
   const studyScore = clampScore(scorePalace(dailyPalaces.guanlu.idx) * 0.45 + scorePalace(dailyPalaces.ming.idx) * 0.35 + scorePalace(5) * 0.20); // 融合命宫文昌
   const socialScore = clampScore(scorePalace(dailyPalaces.jiaoyou.idx) * 0.56 + scorePalace(dailyPalaces.xiongdi.idx) * 0.30 + scorePalace(dailyPalaces.fumu.idx) * 0.14);
-  const healthScore = clampScore(scorePalace(dailyPalaces.jie.idx) * 0.55 + scorePalace(dailyPalaces.qianyi.idx) * 0.25 + scorePalace(dailyPalaces.fude.idx) * 0.20);
+  const healthScore = clampScore(scorePalace(dailyPalaces.jie.idx) * 0.60 + scorePalace(dailyPalaces.fude.idx) * 0.25 + scorePalace(dailyPalaces.ming.idx) * 0.15);
 
   // 综合分：五维均分与流日命宫底色融合
   const mingScore = clampScore(scorePalace(dailyPalaces.ming.idx));
   const overallScore = clampScore(
-    (loveScore + wealthScore + careerScore + studyScore + socialScore) / 5 * 0.78 + mingScore * 0.22
+    (loveScore + wealthScore + travelScore + studyScore + socialScore) / 5 * 0.78 + mingScore * 0.22
   );
 
   return {
@@ -295,7 +295,7 @@ export function computeDailyChart(date) {
       overall: overallScore,
       love: loveScore,
       wealth: wealthScore,
-      career: careerScore,
+      travel: travelScore,
       study: studyScore,
       social: socialScore,
       health: healthScore
@@ -351,7 +351,7 @@ export function computeFullWeek(anchorDate) {
       overall: avg('overall'),
       love: avg('love'),
       wealth: avg('wealth'),
-      career: avg('career'),
+      travel: avg('travel'),
       study: avg('study'),
       social: avg('social')
     },
