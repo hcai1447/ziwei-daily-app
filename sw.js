@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ziwei-daily-v2';
+const CACHE_NAME = 'ziwei-daily-v3';
 const STATIC_ASSETS = [
   './',
   './index.html',
