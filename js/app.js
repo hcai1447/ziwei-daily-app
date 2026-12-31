@@ -13,7 +13,7 @@ import { generateFallbackContent } from './content-generator.js';
 const DIM_META = [
   { key: 'love', label: '爱情', barClass: 'bar-love', title: '爱情提醒' },
   { key: 'wealth', label: '财富', barClass: 'bar-wealth', title: '财富提醒' },
-  { key: 'career', label: '事业', barClass: 'bar-career', title: '事业提醒' },
+  { key: 'travel', label: '出行', barClass: 'bar-travel', title: '出行提醒' },
   { key: 'study', label: '学习', barClass: 'bar-study', title: '学习提醒' },
   { key: 'social', label: '人际', barClass: 'bar-social', title: '人际提醒' }
 ];
@@ -77,9 +77,12 @@ async function fetchAiDailyJson(dateStr) {
 function mergeContent(chart, aiJson) {
   const fallback = generateFallbackContent(chart);
   if (!aiJson) return fallback;
+  // 兼容旧版 JSON 中可能出现的 career 键名，无缝映射到当前 5 维
+  const safeSpotlightKey = aiJson.spotlightKey === 'career' ? fallback.spotlightKey : (aiJson.spotlightKey || fallback.spotlightKey);
   return {
     ...fallback,
     ...aiJson,
+    spotlightKey: safeSpotlightKey,
     source: 'ai',
     scores: { ...fallback.scores, ...(aiJson.scores || {}) },
     banner: { ...fallback.banner, ...(aiJson.banner || {}) },
@@ -194,7 +197,7 @@ function renderDayCard(chart, content) {
     toggleBtn.textContent = '收起';
     const items = [
       ...DIM_META.map((m) => ({ label: m.label, score: `${content.scores[m.key]}分`, text: content.details[m.key] })),
-      { label: '健康与出行', score: `${content.scores.health}分`, text: content.details.health }
+      { label: '身心与睡眠', score: `${content.scores.health}分`, text: content.details.health }
     ];
     allPanel.innerHTML = items.map((it) => `
       <div class="dim-detail-item">
@@ -297,7 +300,7 @@ function renderWeekView() {
       <div class="info-list">
         <div><strong>爱情 ${wk.scores.love}分 · 人际 ${wk.scores.social}分：</strong>把重要约会或关键社交优先安排在 <strong>${wk.bestDay.weekday}</strong>，低分日少凑消耗精力的泛社交局。</div>
         <div><strong>财富 ${wk.scores.wealth}分：</strong>本周适合在流日财帛走旺时做复盘与理性消费，避开情绪化冲动买单。</div>
-        <div><strong>事业 ${wk.scores.career}分 · 学习 ${wk.scores.study}分：</strong>借命宫巨门文昌优势，把复杂方案与深度学习拆块推进，文书多复核一遍最稳妥。</div>
+        <div><strong>出行 ${wk.scores.travel}分 · 学习 ${wk.scores.study}分：</strong>远行或重要外出办事尽量安排在高分日，低分出行日提前 10 分钟出门防拥堵；学习借巨门文昌优势，复核细节最稳妥。</div>
       </div>
     </div>
   `;
@@ -487,10 +490,10 @@ function renderAiDetailModal(chart, content) {
   const dimRows = [
     { name: `爱情（${scores.love}分）`, ref: `流日夫妻 → 叠本命${dailyPalaces.fuqi.name}[${dailyPalaces.fuqi.zhi}] · ${dailyPalaces.fuqi.mainStars.map(s => s.name).join('')}` },
     { name: `财富（${scores.wealth}分）`, ref: `流日财帛 → 叠本命${dailyPalaces.caibo.name}[${dailyPalaces.caibo.zhi}] · ${dailyPalaces.caibo.mainStars.map(s => s.name).join('')}` },
-    { name: `事业（${scores.career}分）`, ref: `流日官禄 → 叠本命${dailyPalaces.guanlu.name}[${dailyPalaces.guanlu.zhi}] · ${dailyPalaces.guanlu.mainStars.map(s => s.name).join('')}` },
+    { name: `出行（${scores.travel}分）`, ref: `流日迁移 → 叠本命${dailyPalaces.qianyi.name}[${dailyPalaces.qianyi.zhi}] · ${dailyPalaces.qianyi.mainStars.map(s => s.name).join('')}` },
     { name: `学习（${scores.study}分）`, ref: `流日命/官 → 叠本命${dailyPalaces.ming.name}[${dailyPalaces.ming.zhi}] · ${dailyPalaces.ming.mainStars.map(s => s.name).join('')}` },
     { name: `人际（${scores.social}分）`, ref: `流日交友 → 叠本命${dailyPalaces.jiaoyou.name}[${dailyPalaces.jiaoyou.zhi}] · ${dailyPalaces.jiaoyou.mainStars.map(s => s.name).join('')}` },
-    { name: `健康（${scores.health}分）`, ref: `流日疾厄 → 叠本命${dailyPalaces.jie.name}[${dailyPalaces.jie.zhi}] · ${dailyPalaces.jie.mainStars.map(s => s.name).join('')}` }
+    { name: `身心（${scores.health}分）`, ref: `流日疾厄 → 叠本命${dailyPalaces.jie.name}[${dailyPalaces.jie.zhi}] · ${dailyPalaces.jie.mainStars.map(s => s.name).join('')}` }
   ];
 
   $('aiModalBody').innerHTML = `
@@ -608,7 +611,7 @@ function initEvents() {
     const c = state.currentContent;
     const ch = state.currentChart;
     if (!c || !ch) return;
-    const text = `【${$('appTitleText').textContent}】${ch.lunar.solarDate}（${ch.lunar.lunarText} ${ch.lunar.dayGanZhi}日）\n综合分数：${c.scores.overall}分（爱${c.scores.love} 财${c.scores.wealth} 事${c.scores.career} 学${c.scores.study} 人${c.scores.social}）\n总评：${c.overview}\n建议：${c.doList.join('、')}｜避免：${c.avoidList.join('、')}\n五色穿衣：${c.clothing.summary}`;
+    const text = `【${$('appTitleText').textContent}】${ch.lunar.solarDate}（${ch.lunar.lunarText} ${ch.lunar.dayGanZhi}日）\n综合分数：${c.scores.overall}分（爱${c.scores.love} 财${c.scores.wealth} 行${c.scores.travel} 学${c.scores.study} 人${c.scores.social}）\n总评：${c.overview}\n建议：${c.doList.join('、')}｜避免：${c.avoidList.join('、')}\n五色穿衣：${c.clothing.summary}`;
     try {
       await navigator.clipboard.writeText(text);
       showToast('今日运势摘要已复制，可直接粘贴分享');
