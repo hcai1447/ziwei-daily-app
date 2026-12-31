@@ -72,19 +72,19 @@ const PALACE_TIPS = {
     10: '武曲入财帛最利正财与务实变现！今天适合推进项目结算、梳理副业变现路径，靠硬实力拿回报。',
     11: '太阳生年忌入财位，今天对金钱容易产生隐性焦虑或替人操心破费；坚决不借贷、不做担保，稳住现金流。'
   },
-  career: {
-    0: '工作冲劲十足，非常适合啃最难的硬骨头或大刀阔斧重构流程；注意别太心急，留意协作同事的节奏。',
-    1: '适合策划、调研、技术分析与方案构思，点子多但防反复推翻重来，先定框架再扣细节。',
-    2: '事业气场极强！紫府禄马加持，适合向上汇报、对接核心资源、牵头统筹项目，容易拿到实质认可。',
-    3: '职场情绪消耗偏重，容易觉得事情琐碎或配合不顺；把注意力收回到核心产出上，远离办公室情绪内耗。',
-    4: '适合创意发散、跨界沟通与展示亮点，但地劫防临门一脚走神，重要交付物提前留足复查时间。',
-    5: '专业思辨与口才优势全开，适合写深度分析、评审、谈判；注意语气平和，只谈方案利弊不针对个人。',
-    6: '今天容易遇到需求临时微调或与领导/规则产生磨合（廉相双空）；先顺着大框架稳住局面，别硬顶。',
-    7: '遇到卡点时有贵人或前辈指路（天梁天钺），适合做复盘、风控与规范化整理，戒骄戒躁。',
-    8: '七杀入庙主超强执行力，非常适合独立推进关键任务、速战速决，拿出干脆利落的阶段成果。',
-    9: '职场氛围相对轻松，文曲加持下沟通与文档表现柔和讨喜，适合跨部门协调与优化体验细节。',
-    10: '武曲双科之象，今天工作极易出扎实成绩与专业口碑！专注交付核心结果，少理无关杂音。',
-    11: '太阳生年忌落事业位，工作压力偏大或容易加班奔波；拆分任务逐项击破，别因为完美主义拖垮精力。'
+  travel: {
+    0: '流日出行落破军庙权配左辅，出门节奏快、行动力满格，适合远行或临时跑外勤；但切忌抢灯赶路，开车/骑行务必减速防磕碰。',
+    1: '流日出行逢天机天魁陀罗，出门路上易遇小堵车或路线临时微调，提前查好导航与发车时间，遇事有路人或朋友顺手相助。',
+    2: '今日出行大吉！豪华紫府禄马坐镇流日迁移，出门极其顺遂，适合远行、赴重要约会、谈外出合作或探索新地标，易在路上遇贵人与好消息。',
+    3: '流日出行落身宫太阴羊铃大耗，外出易因排队、误车或天气小插曲起急；出门前清点钥匙/充电宝/证件，防遗落小物件与路怒。',
+    4: '贪狼庙旺入出行位，非常适合去新鲜好玩的地方逛街、看展、短途游或探店；唯逢地劫，行程安排别太满，留点自由漫游时间。',
+    5: '流日出行叠本命巨门文昌天刑，出门在外多核对车次、地址与预约信息，问路或对接行程时语气柔和，少因沟通小误会破坏兴致。',
+    6: '流日出行逢廉相双空与向心忌，原定外出计划容易临时变动或取消；建议准备一个备选方案，出门带好雨具与随身常备品更踏实。',
+    7: '天梁天钺坐镇出行位，一路平安且多有照顾感，适合探亲、拜访前辈或常规通勤；火星同度提醒别卡着最后两分钟出门。',
+    8: '七杀入庙入出行宫，办事效率超高、直奔主题不拖泥带水，适合快速往返处理要紧事务，注意走路看路防小擦碰。',
+    9: '天同文曲天姚加持，今日出行体感相当舒适惬意！适合轻松散步、赴约、城郊休闲或坐车听歌放空，旅途氛围轻松愉快。',
+    10: '武曲入出行位主务实高效，适合带着明确目的出门办事、采购或见合作方，直达目标不绕弯路，返程记得劳逸结合。',
+    11: '太阳生年忌加孤辰落流日出行位，外出奔波感较重、容易疲惫或遇日晒/冷风不适；非必要少跑远路，开车乘车务必养足精神、多留 10 分钟余量。'
   },
   study: {
     0: '学习爆发力强，适合突击攻克一个核心难点，不适合死记硬背枯燥内容。',
@@ -153,7 +153,7 @@ export function generateFallbackContent(chart) {
     { key: 'wealth', label: '财富', score: scores.wealth, palace: dailyPalaces.caibo },
     { key: 'social', label: '人际', score: scores.social, palace: dailyPalaces.jiaoyou },
     { key: 'love', label: '爱情', score: scores.love, palace: dailyPalaces.fuqi },
-    { key: 'career', label: '事业', score: scores.career, palace: dailyPalaces.guanlu },
+    { key: 'travel', label: '出行', score: scores.travel, palace: dailyPalaces.qianyi },
     { key: 'study', label: '学习', score: scores.study, palace: dailyPalaces.ming }
   ];
 
@@ -175,7 +175,8 @@ export function generateFallbackContent(chart) {
   const avoidPool = [];
   if (scores.wealth >= 76) doPool.push('财务盘点'); else avoidPool.push('冲动下单');
   if (scores.social <= 64) { doPool.push('精准沟通'); avoidPool.push('无效社交'); } else doPool.push('主动链接');
-  if (scores.study >= 72 || scores.career >= 72) doPool.push('专注攻坚'); else avoidPool.push('死磕细节');
+  if (scores.study >= 72) doPool.push('专注攻坚'); else avoidPool.push('死磕细节');
+  if (scores.travel >= 76) doPool.push('出门走动'); else if (scores.travel <= 64) { doPool.push('提前出发'); avoidPool.push('赶路抢行'); }
   if (scores.love <= 64) { doPool.push('温和提问'); avoidPool.push('情绪冷战'); }
   if (doPool.length < 2) doPool.push('记关键词', '适度运动');
   if (avoidPool.length < 2) avoidPool.push('长篇大论', '熬夜内耗');
@@ -183,7 +184,7 @@ export function generateFallbackContent(chart) {
   const details = {
     love: PALACE_TIPS.love[dailyPalaces.fuqi.idx],
     wealth: PALACE_TIPS.wealth[dailyPalaces.caibo.idx],
-    career: PALACE_TIPS.career[dailyPalaces.guanlu.idx],
+    travel: PALACE_TIPS.travel[dailyPalaces.qianyi.idx],
     study: PALACE_TIPS.study[dailyPalaces.ming.idx],
     social: PALACE_TIPS.social[dailyPalaces.jiaoyou.idx],
     health: PALACE_TIPS.health[dailyPalaces.jie.idx]
@@ -195,7 +196,7 @@ export function generateFallbackContent(chart) {
     wealth: '财富提醒',
     social: '人际提醒',
     love: '爱情提醒',
-    career: '事业提醒',
+    travel: '出行提醒',
     study: '学习提醒'
   };
 
